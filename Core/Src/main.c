@@ -1,9 +1,9 @@
 /* USER CODE BEGIN Header */
 /**
-  ******************************************************************************
+  ************************************************************************
   * @file           : main.c
   * @brief          : Main program body
-  ******************************************************************************
+  ************************************************************************
   * @attention
   *
   * Copyright (c) 2026 STMicroelectronics.
@@ -13,7 +13,7 @@
   * in the root directory of this software component.
   * If no LICENSE file comes with this software, it is provided AS-IS.
   *
-  ******************************************************************************
+  ************************************************************************
   */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
@@ -53,7 +53,7 @@ UART_HandleTypeDef huart3;
 PCD_HandleTypeDef hpcd_USB_OTG_FS;
 
 /* USER CODE BEGIN PV */
-float setpoint = 22.0f;
+float setpoint = 24.0f;
 
 float Kp = 15.0f;
 float Ki = 1.0f;
@@ -203,6 +203,10 @@ int main(void)
 	      temperature >= 5.0f &&
 	      temperature < setpoint)
 	  {
+	      // Wylaczenie wentylatora
+	      fan_state = 0;
+	      __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, 0);
+
 	      // Uchyb regulacji
 	      error = setpoint - temperature;
 
@@ -247,6 +251,9 @@ int main(void)
 	  }
 	  else
 	  {
+		    first_measurement = 1;
+		    pid_output = 0.0f;
+
 	      // Osiagnieta temperatura lub blad pomiaru
 		  // Sterowanie wentylatorem
 		  if (status == 0 &&
